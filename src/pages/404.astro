@@ -1,15 +1,12 @@
 ---
-import Strona from '../layouts/Strona.astro';
-import Baner from '../components/Baner.astro';
-import { link } from '../lib/strona';
+import Base from '../layouts/Base.astro';
+import PageBanner from '../components/PageBanner.astro';
+import { url } from '../lib/utils';
 ---
-
-<Strona tytul="Nie znaleziono strony" nieindeksuj>
-  <Baner tytul="Nie znaleziono strony" />
-  <section class="sekcja">
-    <div class="kontener">
-      <p class="brak">Strona o podanym adresie nie istnieje albo została przeniesiona.</p>
-      <a class="przycisk" href={link('/')}>Strona główna</a>
-    </div>
+<Base title="Nie znaleziono strony" noindex>
+  <PageBanner title="Nie znaleziono strony (404)" />
+  <section class="container" style="padding: 80px 25px 100px;">
+    <p>Strona, której szukasz, nie istnieje lub została przeniesiona.</p>
+    <p><a class="btn" href={url('/')}>Strona główna</a></p>
   </section>
-</Strona>
+</Base>

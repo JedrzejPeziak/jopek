@@ -1,0 +1,12 @@
+---
+import { url } from '../lib/utils';
+---
+<div class="contact-box">
+  <p><strong>Masz pytania?</strong> Skontaktuj się z nami – chętnie przygotujemy indywidualną ofertę.</p>
+  <a class="btn" href={url('/kontakt/')}>Kontakt</a>
+</div>
+<style>
+  .contact-box { margin-top: 50px; padding: 30px 35px; background: var(--bg-secondary); display: flex; gap: 20px 30px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .contact-box p { margin: 0; line-height: 28px; }
+  .contact-box strong { font-weight: 700; }
+</style>

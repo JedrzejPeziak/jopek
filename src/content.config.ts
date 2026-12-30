@@ -2,31 +2,24 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-const artykuly = defineCollection({
-  loader: glob({ pattern: '*.{md,mdx}', base: './src/content/artykuly' }),
-  schema: z.object({
-    tytul: z.string(),
-    data: z.coerce.date(),
-    kategoria: z.enum(['aktualnosci', 'publikacje']),
-    // Kolejność przy tej samej dacie (mniejsza liczba = wyżej); w nowych artykułach można pominąć
-    kolejnosc: z.number().default(0),
-  }),
-});
-
+/** Obszary doradztwa – src/content/obszary/*.md */
 const obszary = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/obszary' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/obszary' }),
   schema: z.object({
-    tytul: z.string(),
-    kolejnosc: z.number(),
-    // Szerokość pierwszego akapitu obok zdjęcia, w kolumnach siatki 12-kolumnowej
-    szerokosc: z.union([z.literal(6), z.literal(8)]).default(6),
-    wstep: z.string(),
+    title: z.string(),
+    order: z.number(), // kolejność w menu i na stronie głównej
+    image: z.string(), // ścieżka względem public/images/
+    showOnHome: z.boolean().default(true), // kafelek na stronie głównej
   }),
 });
 
-const dokumenty = defineCollection({
-  loader: glob({ pattern: '*.mdx', base: './src/content/dokumenty' }),
-  schema: z.object({ tytul: z.string() }),
+/** Proste strony tekstowe – src/content/pages/*.md */
+const pages = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
+  schema: z.object({
+    title: z.string(),
+    image: z.string().optional(),
+  }),
 });
 
-export const collections = { artykuly, obszary, dokumenty };
+export const collections = { obszary, pages };

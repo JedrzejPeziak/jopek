@@ -1,0 +1,58 @@
+---
+import { SITE, phoneHref } from '../config';
+import { url, img } from '../lib/utils';
+import Icon from './Icon.astro';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="col">
+      <a href={url('/')} class="footer-logo"><img src={img('logo.png')} alt={SITE.name} width="200" height="87" loading="lazy" /></a>
+      <p class="tagline">Prawnicy dla biznesu – usługi prawne dla branży kreatywnej oraz FMCG.</p>
+    </div>
+
+    <div class="col">
+      <h6>Szybki Kontakt</h6>
+      {SITE.phone && <h5><a href={phoneHref()}>{SITE.phone}</a></h5>}
+      {SITE.email && <h5><a href={`mailto:${SITE.email}`}>{SITE.email}</a></h5>}
+      {SITE.linkedin && (
+        <a class="icon-link" href={SITE.linkedin} target="_blank" rel="noopener">
+          <span class="icon-bubble"><Icon name="linkedin" size={20} /></span> {SITE.linkedinLabel}
+        </a>
+      )}
+    </div>
+
+    <div class="col">
+      <h6>Na skróty</h6>
+      <ul class="links">
+        <li><a href={url('/')}>O kancelarii</a></li>
+        <li><a href={url('/specjalizacja/')}>Specjalizacja</a></li>
+        <li><a href={url('/kontakt/')}>Kontakt</a></li>
+        <li><a href={url('/polityka-prywatnosci/')}>Polityka prywatności</a></li>
+        <li><a href={url('/regulamin/')}>Regulamin</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="bottom">
+    <div class="container">© {year} {SITE.name}</div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--bg-secondary); padding-top: 80px; }
+  .footer-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 40px; padding-bottom: 60px; }
+  .footer-logo img { width: 200px; }
+  .tagline { margin-top: 20px; color: var(--text); font-size: 15px; line-height: 28px; max-width: 320px; }
+  h6 { font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--primary); font-weight: 700; margin-bottom: 20px; }
+  h5 { margin-bottom: 8px; word-break: break-word; }
+  h5 a { color: var(--title); }
+  h5 a:hover { color: var(--primary); }
+  .icon-link { display: inline-flex; align-items: center; gap: 12px; margin-top: 12px; font-weight: 400; }
+  .icon-bubble { display: inline-flex; padding: 10px; border-radius: 50%; background: #fff; color: var(--title); }
+  .links { list-style: none; padding: 0; margin: 0; font-weight: 400; line-height: 34px; }
+  .bottom { border-top: 1px solid rgba(0, 0, 0, 0.06); padding: 18px 0; font-size: 13px; line-height: 20px; color: var(--text); }
+  @media (max-width: 900px) {
+    .footer-grid { grid-template-columns: 1fr; gap: 30px; }
+    .site-footer { padding-top: 50px; }
+  }
+</style>

@@ -1,0 +1,67 @@
+---
+import { url, getObszary } from '../lib/utils';
+import Icon from './Icon.astro';
+
+interface Props { id: string; variant?: 'header' | 'footer' }
+const { id, variant = 'header' } = Astro.props;
+const obszary = await getObszary();
+const path = Astro.url.pathname;
+const is = (p: string) => path === url(p);
+const starts = (p: string) => path.startsWith(url(p));
+---
+<ul class:list={['menu', `menu--${variant}`]}>
+  <li><a href={url('/')} aria-current={is('/') ? 'page' : undefined}>O kancelarii</a></li>
+  <li class="has-sub">
+    <button type="button" class:list={['sub-toggle', { active: starts('/obszary-doradztwa/') }]} aria-expanded="false" aria-controls={`${id}-sub`}>
+      Obszary doradztwa <Icon name="chevron-down" size={14} />
+    </button>
+    <ul class="submenu" id={`${id}-sub`}>
+      {obszary.map((o) => (
+        <li><a href={url(`/obszary-doradztwa/${o.id}/`)} aria-current={is(`/obszary-doradztwa/${o.id}/`) ? 'page' : undefined}>{o.data.title}</a></li>
+      ))}
+    </ul>
+  </li>
+  <li><a href={url('/kontakt/')} aria-current={is('/kontakt/') ? 'page' : undefined}>Kontakt</a></li>
+</ul>
+
+<style>
+  .menu { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6px; }
+  .menu > li { position: relative; }
+  .menu a, .sub-toggle {
+    display: inline-flex; align-items: center; gap: 4px;
+    font: 400 15px/24px var(--font-nav); color: var(--secondary);
+    padding: 12px 12px; background: none; border: 0; cursor: pointer; white-space: nowrap;
+  }
+  .menu a:hover, .sub-toggle:hover, .menu a[aria-current='page'], .menu a.active, .sub-toggle.active { color: var(--primary); }
+  .sub-toggle :global(svg) { transition: transform 0.3s; }
+
+  .submenu {
+    list-style: none; margin: 0; padding: 10px 0; min-width: 290px;
+    background: var(--bg-secondary); box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+    position: absolute; top: 100%; left: 0; z-index: 50;
+    opacity: 0; visibility: hidden; transform: translateY(10px);
+    transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
+  }
+  .submenu a { display: block; padding: 6px 25px; font-size: 15px; }
+  .has-sub:hover > .submenu,
+  .has-sub:focus-within > .submenu,
+  .sub-toggle[aria-expanded='true'] + .submenu { opacity: 1; visibility: visible; transform: none; }
+  .has-sub:hover .sub-toggle :global(svg), .sub-toggle[aria-expanded='true'] :global(svg) { transform: rotate(180deg); }
+
+  .menu--footer .submenu { top: auto; bottom: 100%; transform: translateY(-10px); }
+
+  /* mobile: vertical accordion inside the slide-out panel */
+  @media (max-width: 1024px) {
+    .menu--header { flex-direction: column; align-items: stretch; gap: 0; }
+    .menu--header > li { border-bottom: 1px solid var(--border); }
+    .menu--header a, .menu--header .sub-toggle { width: 100%; justify-content: space-between; padding: 14px 0; font-size: 17px; }
+    .menu--header .submenu {
+      position: static; box-shadow: none; opacity: 1; visibility: visible; transform: none;
+      display: none; min-width: 0; padding: 0 0 10px;
+    }
+    .menu--header .has-sub:hover > .submenu { display: none; }
+    .menu--header .sub-toggle[aria-expanded='true'] + .submenu { display: block; }
+    .menu--header .submenu a { padding: 8px 15px; font-size: 15px; }
+    .menu--footer .has-sub { display: none; }
+  }
+</style>

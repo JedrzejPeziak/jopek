@@ -1,0 +1,24 @@
+---
+// Blue title banner used on all subpages (as on the original site)
+import { img } from '../lib/utils';
+interface Props { title: string; subtitle?: string; image?: string }
+const { title, subtitle, image } = Astro.props;
+---
+<section class:list={['banner', { 'banner--img': image }]} style={image ? `--banner-img: url('${img(image)}')` : undefined}>
+  <div class="container">
+    <h1>{title}</h1>
+    {subtitle && <p class="sub">{subtitle}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .banner { background: var(--primary); padding: 110px 0 100px; position: relative; }
+  .banner--img { background: linear-gradient(90deg, rgba(27, 93, 143, 0.95) 35%, rgba(27, 93, 143, 0.35)), var(--banner-img) center / cover no-repeat; }
+  h1 { color: var(--title-inverse); font-size: 42px; line-height: 54px; margin: 0; max-width: 900px; }
+  .sub { color: rgba(255, 255, 255, 0.8); margin: 15px 0 0; font-weight: 400; }
+  @media (max-width: 768px) {
+    .banner { padding: 60px 0 50px; }
+    h1 { font-size: 32px; line-height: 42px; }
+  }
+</style>

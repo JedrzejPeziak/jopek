@@ -1,0 +1,39 @@
+---
+// Subpage template: blue title banner + text column + photo column (original layout)
+import Base from './Base.astro';
+import PageBanner from '../components/PageBanner.astro';
+import { img } from '../lib/utils';
+
+interface Props { title: string; description?: string; image?: string; wide?: boolean }
+const { title, description, image, wide = false } = Astro.props;
+---
+<Base title={title} description={description} image={image}>
+  <PageBanner title={title} />
+  <section class="page-body">
+    <div class:list={['container', 'grid', { 'grid--wide': wide || !image }]}>
+      <div class="content reveal">
+        <slot />
+      </div>
+      {image && (
+        <aside class="photo reveal">
+          <img src={img(image)} alt="" width="600" height="800" loading="lazy" />
+          <slot name="aside" />
+        </aside>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-body { padding: 100px 0; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr); gap: 70px; align-items: start; }
+  .grid--wide { grid-template-columns: minmax(0, 1fr); max-width: 900px; }
+  .photo { position: sticky; top: calc(var(--header-h) + 30px); }
+  .photo img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+  @media (max-width: 900px) {
+    .page-body { padding: 60px 0; }
+    .grid { grid-template-columns: 1fr; gap: 40px; }
+    .photo { position: static; }
+    .photo img { aspect-ratio: 16 / 10; }
+  }
+</style>

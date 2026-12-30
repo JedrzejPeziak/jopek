@@ -1,0 +1,86 @@
+---
+import { SITE, phoneHref } from '../config';
+import { url, img } from '../lib/utils';
+import Nav from './Nav.astro';
+import Icon from './Icon.astro';
+---
+<header class="site-header" id="top">
+  <div class="container header-inner">
+    <a class="logo" href={url('/')}>
+      <img src={img('logo.png')} alt={SITE.name} width="175" height="76" />
+    </a>
+
+    <nav class="main-nav" id="main-nav" aria-label="Menu główne">
+      <Nav id="header-nav" />
+      <div class="mobile-contact">
+        {SITE.phone && <a href={phoneHref()}><Icon name="phone" size={18} /> {SITE.phone}</a>}
+        {SITE.email && <a href={`mailto:${SITE.email}`}><Icon name="mail" size={18} /> {SITE.email}</a>}
+      </div>
+    </nav>
+
+    <div class="header-contact">
+      {SITE.phone && <a href={phoneHref()}>{SITE.phone}</a>}
+      {SITE.email && <a href={`mailto:${SITE.email}`}>{SITE.email}</a>}
+    </div>
+
+    {SITE.linkedin && (
+      <a class="header-linkedin" href={SITE.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn">
+        <Icon name="linkedin" size={30} />
+      </a>
+    )}
+
+    <button class="burger" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Otwórz menu">
+      <Icon name="menu" size={28} class="icon-open" />
+      <Icon name="close" size={28} class="icon-close" />
+    </button>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border);
+    transition: box-shadow 0.3s;
+  }
+  :global(.scrolled) .site-header { box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08); }
+  .header-inner {
+    max-width: 1400px; min-height: var(--header-h);
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo { flex: 0 0 auto; }
+  .logo img { width: 175px; height: auto; transition: width 0.3s; }
+  :global(.scrolled) .logo img { width: 140px; }
+
+  .main-nav { flex: 1 1 auto; display: flex; justify-content: center; }
+  .mobile-contact { display: none; }
+
+  .header-contact { display: flex; flex-direction: column; text-align: right; font: 400 14px/22px var(--font-body); }
+  .header-contact a { color: var(--secondary); }
+  .header-contact a:hover { color: var(--primary); }
+  .header-linkedin { color: var(--title); display: flex; }
+  .header-linkedin:hover { color: var(--primary); }
+
+  .burger { display: none; background: none; border: 0; padding: 6px; color: var(--title); cursor: pointer; margin-left: auto; }
+  .burger :global(.icon-close) { display: none; }
+  .burger[aria-expanded='true'] :global(.icon-open) { display: none; }
+  .burger[aria-expanded='true'] :global(.icon-close) { display: block; }
+
+  @media (max-width: 1200px) {
+    .header-contact { display: none; }
+  }
+  @media (max-width: 1024px) {
+    .burger { display: block; }
+    .header-linkedin { margin-left: auto; }
+    .header-linkedin + .burger { margin-left: 0; }
+    .logo img, :global(.scrolled) .logo img { width: 130px; }
+    .main-nav {
+      position: fixed; inset: var(--header-h) 0 0 0;
+      background: var(--bg-primary); padding: 10px 25px 40px; overflow-y: auto;
+      display: block; transform: translateX(100%); transition: transform 0.3s ease; visibility: hidden;
+    }
+    .main-nav.open { transform: none; visibility: visible; }
+    .mobile-contact { display: flex; flex-direction: column; gap: 8px; margin-top: 25px; font-weight: 400; }
+    .mobile-contact a { display: inline-flex; align-items: center; gap: 10px; }
+  }
+</style>

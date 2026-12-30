@@ -1,54 +1,71 @@
 ---
-import Strona from '../layouts/Strona.astro';
-import Baner from '../components/Baner.astro';
-import Ikona from '../components/Ikona.astro';
-import Zdjecie from '../components/Zdjecie.astro';
-import { kontakt } from '../config';
-
-const tel = `tel:${kontakt.telefon.replace(/\s/g, '')}`;
+import ContentPage from '../layouts/ContentPage.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, phoneHref } from '../config';
+import { url } from '../lib/utils';
 ---
+<ContentPage title="Kontakt" image="strony/kontakt.jpg" description="Skontaktuj się z Kancelarią Radcy Prawnego Tomasz Jopek – telefon, e-mail, LinkedIn.">
+  <div class="prose intro">
+    <p>
+      Zapraszamy do kontaktu! Najszybciej skontaktują się Państwo z nami telefonicznie lub mailowo. Krótko opiszcie
+      sprawę, z którą się zgłaszacie – odpowiemy możliwie szybko, najpóźniej w ciągu jednego dnia roboczego,
+      i zaproponujemy dogodny termin rozmowy lub spotkania.
+    </p>
+    <p>
+      Każdego klienta traktujemy indywidualnie – po wstępnej rozmowie przygotujemy ofertę dopasowaną do potrzeb Państwa
+      firmy, zarówno w zakresie jednorazowych opinii i analiz, jak i stałej obsługi prawnej.
+    </p>
+  </div>
 
-<Strona tytul="Kontakt" opis={`${kontakt.nazwa}, ${kontakt.ulica}, ${kontakt.miasto} – telefon, e-mail i LinkedIn.`}>
-  <Baner tytul="Kontakt" />
-  <section class="sekcja">
-    <div class="kontener">
-      <div class="kolumny waska-szeroka">
-        <address data-wejscie="lewo">
-          <p><strong>{kontakt.nazwa}</strong><br />{kontakt.ulica}<br />{kontakt.miasto}</p>
-          <p><a href={tel}>{kontakt.telefon}</a><br /><a href={`mailto:${kontakt.email}`}>{kontakt.email}</a></p>
-          <a class="kontakt-linkedin" href={kontakt.linkedin} target="_blank" rel="noopener"><span><Ikona nazwa="linkedin" rozmiar={18} /></span>{kontakt.osoba}</a>
-        </address>
-        <div class="kontakt-zdjecie" data-wejscie="dol"><Zdjecie plik="kancelaria" sizes="(max-width: 768px) 100vw, 772px" pierwszy /></div>
-      </div>
+  <h2 class="firm">{SITE.name}</h2>
 
-      <div class="kontakt-wstep">
-        <h2>Jak się z nami skontaktować</h2>
-        <p>Prowadzisz firmę z branży FMCG, agencję marketingową albo sklep internetowy i potrzebujesz prawnika, który rozumie Twój biznes? Wybierz najwygodniejszą formę kontaktu i opowiedz nam o swojej sprawie.</p>
-      </div>
+  <ul class="contact-list">
+    {SITE.phone && (
+      <li>
+        <span class="ico"><Icon name="phone" /></span>
+        <div><span class="label">Telefon</span><a href={phoneHref()}>{SITE.phone}</a></div>
+      </li>
+    )}
+    {SITE.email && (
+      <li>
+        <span class="ico"><Icon name="mail" /></span>
+        <div><span class="label">E-mail</span><a href={`mailto:${SITE.email}`}>{SITE.email}</a></div>
+      </li>
+    )}
+    {SITE.linkedin && (
+      <li>
+        <span class="ico"><Icon name="linkedin" /></span>
+        <div><span class="label">LinkedIn</span><a href={SITE.linkedin} target="_blank" rel="noopener">{SITE.linkedinLabel}</a></div>
+      </li>
+    )}
+    {SITE.address.line1 && (
+      <li>
+        <span class="ico"><Icon name="pin" /></span>
+        <div><span class="label">Adres</span>{SITE.address.line1}<br />{SITE.address.line2}</div>
+      </li>
+    )}
+    {SITE.officeHours && (
+      <li>
+        <span class="ico"><Icon name="clock" /></span>
+        <div><span class="label">Godziny pracy</span>{SITE.officeHours}</div>
+      </li>
+    )}
+  </ul>
 
-      <ul class="karty karty-kontakt">
-        <li class="karta">
-          <span class="karta-ikona"><Ikona nazwa="telefon" rozmiar={36} /></span>
-          <h3>Telefon</h3>
-          <p>Najlepszy wybór, gdy sprawa jest pilna albo wolisz najpierw o niej porozmawiać.</p>
-          <p class="karta-dane">{kontakt.telefon}</p>
-          <a class="przycisk maly" href={tel}>Zadzwoń</a>
-        </li>
-        <li class="karta">
-          <span class="karta-ikona"><Ikona nazwa="email" rozmiar={36} /></span>
-          <h3>E-mail</h3>
-          <p>Opisz krótko sprawę, podaj numer telefonu i wskaż terminy, które Cię obowiązują.</p>
-          <p class="karta-dane">{kontakt.email}</p>
-          <a class="przycisk maly" href={`mailto:${kontakt.email}`}>Napisz</a>
-        </li>
-        <li class="karta">
-          <span class="karta-ikona"><Ikona nazwa="linkedin" rozmiar={36} /></span>
-          <h3>LinkedIn</h3>
-          <p>Zobacz profil zawodowy mecenasa i napisz bezpośrednio w serwisie.</p>
-          <p class="karta-dane">{kontakt.osoba}</p>
-          <a class="przycisk maly" href={kontakt.linkedin} target="_blank" rel="noopener">Zobacz profil</a>
-        </li>
-      </ul>
-    </div>
-  </section>
-</Strona>
+  <p class="note">
+    Wysyłając do nas wiadomość e-mail, przekazują nam Państwo swoje dane kontaktowe. Zasady ich przetwarzania opisuje{' '}
+    <a href={url('/polityka-prywatnosci/')}>Polityka prywatności</a>.
+  </p>
+</ContentPage>
+
+<style>
+  .firm { font-size: 28px; line-height: 38px; margin: 40px 0 25px; }
+  .contact-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 22px; }
+  .contact-list li { display: flex; gap: 18px; align-items: center; line-height: 26px; font-weight: 400; }
+  .ico { flex: 0 0 auto; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--bg-secondary); color: var(--title); }
+  .label { display: block; font: 700 11px/18px var(--font-body); letter-spacing: 2px; text-transform: uppercase; color: var(--text); }
+  .contact-list a { font-size: 18px; color: var(--secondary); word-break: break-word; }
+  .contact-list a:hover { color: var(--primary); }
+  .note { margin-top: 45px; font-size: 14px; line-height: 24px; color: var(--text); }
+  .note a { color: var(--primary); text-decoration: underline; }
+</style>

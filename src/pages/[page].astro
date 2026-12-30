@@ -1,0 +1,15 @@
+---
+// Simple text pages from src/content/pages (polityka-prywatnosci, regulamin, ...)
+import { getCollection, render } from 'astro:content';
+import ContentPage from '../layouts/ContentPage.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages', (p) => p.id !== 'specjalizacja');
+  return pages.map((entry) => ({ params: { page: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+<ContentPage title={entry.data.title} image={entry.data.image}>
+  <div class="prose"><Content /></div>
+</ContentPage>
