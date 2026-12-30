@@ -12,9 +12,9 @@ export const SITE = {
     'Kancelaria Radcy Prawnego Tomasz Jopek – usługi prawne dla branży kreatywnej oraz FMCG. Prawo żywnościowe, marketing i reklama, e-commerce, RODO, znaki towarowe.',
 
   // TODO: uzupełnij dane kontaktowe
-  phone: '+48 000 000 000', // format wyświetlany na stronie
-  email: 'kontakt@example.com',
-  linkedin: 'https://www.linkedin.com/in/TWOJ-PROFIL/',
+  phone: '+48 783 368 170', // format wyświetlany na stronie
+  email: 'kancelaria@kancelaria-jopek.pl',
+  linkedin: 'https://www.linkedin.com/in/kancelaria-jopek/',
   linkedinLabel: 'Tomasz Jopek',
 
   // Adres biura (z archiwum starej strony) – sprawdź, czy jest aktualny
