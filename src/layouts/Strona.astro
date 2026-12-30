@@ -1,0 +1,59 @@
+---
+import '@fontsource/chivo/latin-300.css';
+import '@fontsource/chivo/latin-ext-300.css';
+import '@fontsource/chivo/latin-400.css';
+import '@fontsource/chivo/latin-ext-400.css';
+import '@fontsource/chivo/latin-500.css';
+import '@fontsource/chivo/latin-ext-500.css';
+import '@fontsource/chivo/latin-700.css';
+import '@fontsource/chivo/latin-ext-700.css';
+import '@fontsource/prata/latin-400.css';
+import '@fontsource/roboto/latin-400.css';
+import '@fontsource/roboto/latin-ext-400.css';
+import '@fontsource/slabo-27px/latin-400.css';
+import '@fontsource/slabo-27px/latin-ext-400.css';
+import '../styles/global.css';
+import Naglowek from '../components/Naglowek.astro';
+import Stopka from '../components/Stopka.astro';
+import { kontakt, opisStrony } from '../config';
+import { link } from '../lib/strona';
+
+interface Props { tytul?: string; opis?: string; nieindeksuj?: boolean }
+const { tytul, opis = opisStrony, nieindeksuj = false } = Astro.props;
+const pelnyTytul = tytul ? `${tytul} | ${kontakt.nazwa}` : kontakt.nazwa;
+const adres = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pelnyTytul}</title>
+    <meta name="description" content={opis} />
+    {nieindeksuj ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={adres} />}
+    <link rel="icon" href={link('/favicon.ico')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:title" content={pelnyTytul} />
+    <meta property="og:description" content={opis} />
+    <meta property="og:url" content={adres} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="pomin" href="#tresc">Przejdź do treści</a>
+    <Naglowek />
+    <main id="tresc"><slot /></main>
+    <Stopka />
+    <script>
+      // Delikatne pojawianie się bloków przy przewijaniu (jak w poprzedniej wersji strony)
+      const obserwator = new IntersectionObserver((wpisy) => {
+        for (const w of wpisy) if (w.isIntersecting) {
+          w.target.classList.add('widoczny');
+          obserwator.unobserve(w.target);
+        }
+      }, { rootMargin: '0px 0px -40px' });
+      document.querySelectorAll('[data-wejscie]').forEach((el) => obserwator.observe(el));
+    </script>
+  </body>
+</html>

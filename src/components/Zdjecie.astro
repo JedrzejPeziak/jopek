@@ -1,0 +1,41 @@
+---
+// Zdjęcie z src/images albo – gdy pliku jeszcze nie ma – zastępczy prostokąt z jego nazwą.
+import { Image } from 'astro:assets';
+import { znajdzZdjecie } from '../lib/zdjecia';
+
+interface Props {
+  plik: string;
+  alt?: string;
+  sizes?: string;
+  widths?: number[];
+  pierwszy?: boolean;
+  class?: string;
+}
+
+const { plik, alt = '', sizes = '100vw', widths = [400, 800, 1200, 1750], pierwszy = false, class: klasa } = Astro.props;
+const zdjecie = znajdzZdjecie(plik);
+const szerokosci = zdjecie && [...new Set([...widths.filter((w) => w < zdjecie.width), Math.min(zdjecie.width, Math.max(...widths))])];
+---
+
+{
+  zdjecie ? (
+    <Image
+      src={zdjecie}
+      alt={alt}
+      widths={szerokosci}
+      sizes={sizes}
+      loading={pierwszy ? 'eager' : 'lazy'}
+      fetchpriority={pierwszy ? 'high' : undefined}
+      class:list={['zdjecie', klasa]}
+    />
+  ) : (
+    <span class:list={['zdjecie', 'zaslepka', klasa]} aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.4">
+        <rect x="3" y="4.5" width="18" height="15" rx="1.5" />
+        <circle cx="8.5" cy="9.5" r="1.6" />
+        <path d="m3.5 17.5 5-4.5 3.5 3 4-4 4.5 4.5" />
+      </svg>
+      <span>{plik}.jpg</span>
+    </span>
+  )
+}

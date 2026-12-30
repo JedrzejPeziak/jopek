@@ -1,0 +1,25 @@
+---
+import Strona from '../layouts/Strona.astro';
+import Baner from '../components/Baner.astro';
+import Zdjecie from '../components/Zdjecie.astro';
+import { link, obszaryPoKolei } from '../lib/strona';
+const obszary = await obszaryPoKolei();
+---
+
+<Strona tytul="Specjalizacja">
+  <Baner tytul="Specjalizacja" />
+  <section class="sekcja">
+    <div class="kontener kolumny waska-szeroka">
+      <div class="tresc do-lewej" data-wejscie="lewo">
+        <p>Zapewniamy kompleksową obsługę prawną, ze szczególnym uwzględnieniem szeroko pojętego prawa żywnościowego, prawa autorskiego, prawa własności intelektualnej oraz doradzania przedsiębiorcom w zakresie unikania zagrożeń wynikających z przepisów o ochronie konkurencji i konsumentów oraz o przeciwdziałaniu nieuczciwym praktykom rynkowym. Prowadzenie spraw z zakresu powyżej wymienionych działów prawnych pozwala nam na profesjonalną obsługę przedsiębiorców z branży FMCG, w tym zarówno małych dystrybutorów jak i duże sieci handlowe oraz producentów.</p>
+        <p>Dodatkowo zapewniamy kompleksową pomoc w zakresie problematyki regulaminów konkursów i promocji, ze szczególnym uwzględnieniem tematyki klauzul niedozwolonych, danych osobowych oraz zagadnień związanych z rozpowszechnianiem wizerunku.</p>
+        <p>Znając potrzeby klientów zapewniamy także obsługę w zakresie prowadzenia windykacji, począwszy od zwykłych wezwań do zapłaty, przez prowadzenie postępowań sądowych, kończąc na postępowaniach komorniczych.</p>
+      </div>
+      <div class="panel-zdjecie" data-wejscie="dol">
+        <Zdjecie plik="kancelaria" sizes="(max-width: 768px) 100vw, 772px" />
+        <h2>Tomasz Jopek – radca prawny prowadzący Kancelarię Radcy Prawnego w Poznaniu</h2>
+        <ul>{obszary.map((o) => <li><a href={link(`/obszary-doradztwa/${o.id}/`)}>{o.data.tytul}</a></li>)}</ul>
+      </div>
+    </div>
+  </section>
+</Strona>

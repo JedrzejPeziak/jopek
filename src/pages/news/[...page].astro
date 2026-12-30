@@ -1,0 +1,11 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ListaArtykulow from '../../components/ListaArtykulow.astro';
+import { artykulyOdNajnowszych } from '../../lib/strona';
+import { artykulowNaStronie } from '../../config';
+
+export const getStaticPaths = (async ({ paginate }) =>
+  paginate(await artykulyOdNajnowszych(), { pageSize: artykulowNaStronie })) satisfies GetStaticPaths;
+---
+
+<ListaArtykulow tytul="Aktualności prawne dotyczące Twojego biznesu" sciezka="/news/" page={Astro.props.page} />

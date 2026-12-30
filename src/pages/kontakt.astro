@@ -1,0 +1,54 @@
+---
+import Strona from '../layouts/Strona.astro';
+import Baner from '../components/Baner.astro';
+import Ikona from '../components/Ikona.astro';
+import Zdjecie from '../components/Zdjecie.astro';
+import { kontakt } from '../config';
+
+const tel = `tel:${kontakt.telefon.replace(/\s/g, '')}`;
+---
+
+<Strona tytul="Kontakt" opis={`${kontakt.nazwa}, ${kontakt.ulica}, ${kontakt.miasto} – telefon, e-mail i LinkedIn.`}>
+  <Baner tytul="Kontakt" />
+  <section class="sekcja">
+    <div class="kontener">
+      <div class="kolumny waska-szeroka">
+        <address data-wejscie="lewo">
+          <p><strong>{kontakt.nazwa}</strong><br />{kontakt.ulica}<br />{kontakt.miasto}</p>
+          <p><a href={tel}>{kontakt.telefon}</a><br /><a href={`mailto:${kontakt.email}`}>{kontakt.email}</a></p>
+          <a class="kontakt-linkedin" href={kontakt.linkedin} target="_blank" rel="noopener"><span><Ikona nazwa="linkedin" rozmiar={18} /></span>{kontakt.osoba}</a>
+        </address>
+        <div class="kontakt-zdjecie" data-wejscie="dol"><Zdjecie plik="kancelaria" sizes="(max-width: 768px) 100vw, 772px" pierwszy /></div>
+      </div>
+
+      <div class="kontakt-wstep">
+        <h2>Jak się z nami skontaktować</h2>
+        <p>Prowadzisz firmę z branży FMCG, agencję marketingową albo sklep internetowy i potrzebujesz prawnika, który rozumie Twój biznes? Wybierz najwygodniejszą formę kontaktu i opowiedz nam o swojej sprawie.</p>
+      </div>
+
+      <ul class="karty karty-kontakt">
+        <li class="karta">
+          <span class="karta-ikona"><Ikona nazwa="telefon" rozmiar={36} /></span>
+          <h3>Telefon</h3>
+          <p>Najlepszy wybór, gdy sprawa jest pilna albo wolisz najpierw o niej porozmawiać.</p>
+          <p class="karta-dane">{kontakt.telefon}</p>
+          <a class="przycisk maly" href={tel}>Zadzwoń</a>
+        </li>
+        <li class="karta">
+          <span class="karta-ikona"><Ikona nazwa="email" rozmiar={36} /></span>
+          <h3>E-mail</h3>
+          <p>Opisz krótko sprawę, podaj numer telefonu i wskaż terminy, które Cię obowiązują.</p>
+          <p class="karta-dane">{kontakt.email}</p>
+          <a class="przycisk maly" href={`mailto:${kontakt.email}`}>Napisz</a>
+        </li>
+        <li class="karta">
+          <span class="karta-ikona"><Ikona nazwa="linkedin" rozmiar={36} /></span>
+          <h3>LinkedIn</h3>
+          <p>Zobacz profil zawodowy mecenasa i napisz bezpośrednio w serwisie.</p>
+          <p class="karta-dane">{kontakt.osoba}</p>
+          <a class="przycisk maly" href={kontakt.linkedin} target="_blank" rel="noopener">Zobacz profil</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+</Strona>

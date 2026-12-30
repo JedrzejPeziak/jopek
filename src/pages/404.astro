@@ -1,0 +1,15 @@
+---
+import Strona from '../layouts/Strona.astro';
+import Baner from '../components/Baner.astro';
+import { link } from '../lib/strona';
+---
+
+<Strona tytul="Nie znaleziono strony" nieindeksuj>
+  <Baner tytul="Nie znaleziono strony" />
+  <section class="sekcja">
+    <div class="kontener">
+      <p class="brak">Strona o podanym adresie nie istnieje albo została przeniesiona.</p>
+      <a class="przycisk" href={link('/')}>Strona główna</a>
+    </div>
+  </section>
+</Strona>

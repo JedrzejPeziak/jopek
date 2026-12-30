@@ -1,0 +1,11 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDaty, kategorie, link } from '../lib/strona';
+interface Props { artykul: CollectionEntry<'artykuly'> }
+const { data } = Astro.props.artykul;
+---
+
+<p class="meta">
+  <time datetime={data.data.toISOString().slice(0, 10)}>{formatDaty(data.data)}</time>
+  <a href={link(`/news/${data.kategoria}/`)}>{kategorie[data.kategoria]}</a>
+</p>

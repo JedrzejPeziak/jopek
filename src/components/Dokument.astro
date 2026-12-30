@@ -1,0 +1,14 @@
+---
+import { getEntry, render } from 'astro:content';
+import Strona from '../layouts/Strona.astro';
+import Baner from './Baner.astro';
+interface Props { id: string }
+const dokument = await getEntry('dokumenty', Astro.props.id);
+if (!dokument) throw new Error(`Brak dokumentu ${Astro.props.id}`);
+const { Content } = await render(dokument);
+---
+
+<Strona tytul={dokument.data.tytul}>
+  <Baner tytul={dokument.data.tytul} />
+  <section class="sekcja"><div class="kontener tresc dokument"><Content /></div></section>
+</Strona>

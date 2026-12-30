@@ -1,0 +1,31 @@
+---
+import { getCollection, render } from 'astro:content';
+import Strona from '../../layouts/Strona.astro';
+import Baner from '../../components/Baner.astro';
+import Zdjecie from '../../components/Zdjecie.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('obszary')).map((obszar) => ({ params: { slug: obszar.id }, props: { obszar } }));
+}
+
+const { obszar } = Astro.props;
+const { Content } = await render(obszar);
+const pogrub = (t: string) => t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+const wstep = obszar.data.wstep.trim().split(/\n\s*\n/);
+const opis = wstep[0].replace(/\*\*/g, '').slice(0, 155).replace(/\s+\S*$/, '…');
+---
+
+<Strona tytul={obszar.data.tytul} opis={opis}>
+  <Baner tytul={obszar.data.tytul} />
+  <section class="sekcja">
+    <div class="kontener">
+      <div class:list={['kolumny', obszar.data.szerokosc === 8 ? 'szeroka-waska' : 'rowne']}>
+        <div class="tresc" data-wejscie="lewo">{wstep.map((a) => <p set:html={pogrub(a)} />)}</div>
+        <div class="obszar-zdjecie" data-wejscie="dol">
+          <Zdjecie plik={`obszary/${obszar.id}`} sizes="(max-width: 768px) 1px, 575px" widths={[400, 800, 1150]} />
+        </div>
+      </div>
+      <div class="tresc tresc-dalej"><Content /></div>
+    </div>
+  </section>
+</Strona>

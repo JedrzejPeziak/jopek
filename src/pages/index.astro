@@ -1,0 +1,93 @@
+---
+import Strona from '../layouts/Strona.astro';
+import Zdjecie from '../components/Zdjecie.astro';
+import MetaArtykulu from '../components/MetaArtykulu.astro';
+import { adresArtykulu, artykulyOdNajnowszych, link, obszaryPoKolei } from '../lib/strona';
+
+// Jak na poprzedniej stronie: 12 kafelków (bez „Kosmetyków”) i 5 najnowszych artykułów
+const obszary = (await obszaryPoKolei()).slice(0, 12);
+const najnowsze = (await artykulyOdNajnowszych()).slice(0, 5);
+---
+
+<Strona>
+  <section class="hero">
+    <div class="hero-zdjecie"><Zdjecie plik="strona-glowna-1" sizes="(max-width: 1024px) 1px, 40vw" pierwszy /></div>
+    <h1 data-wejscie="dol">Prawnicy dla biznesu <span>usługi prawne dla <br />branży kreatywnej oraz FMCG</span></h1>
+  </section>
+
+  <section class="o-kancelarii">
+    <div class="kontener">
+      <h2 data-wejscie="lewo">Kancelaria Radcy Prawnego Tomasz Jopek</h2>
+      <div class="kolumny waska-szeroka">
+        <p data-wejscie="dol">Kancelaria Radcy Prawnego Tomasz Jopek jest kancelarią świadczącą profesjonalne usługi przedsiębiorcom jak i osobom fizycznym. Jednocześnie zakres świadczonych usług jak i specjalizacja kancelarii jest ukierunkowana na podmioty działające w <strong>branży FMCG</strong> oraz około FMCG. Koncentrujemy się na podmiotach działających na rynku spożywczym oraz <strong>agencjach marketingowych</strong>, celem zapewnienia tym podmiotom jak najlepszej obsługi prawnej.</p>
+        <div data-wejscie="dol">
+          <p>Dziesięcioletnia współpraca z największym podmiotem branży FMCG w Polsce, pozwoliła nam zrozumieć, że rynek nie tyle potrzebuje prawników, ale potrzebuje prawników dla biznesu, którzy rozumieją specyfikę i charakter branży w której działają, przez co <strong>potrafią rozwiązywać problemy, a nie tylko wskazywać na ich istnienie</strong>. W ramach prowadzonej kancelarii współpracujemy z wyznającymi podobne wartości specjalistami w poszczególnych dziedzinach prawa, którymi zajmuje się kancelaria. Pełen zakres naszych usług znajdziecie Państwo w zakładce <a href={link('/specjalizacja/')}>Obszary doradztwa</a>, natomiast link do profilu Mecenasa Tomasza Jopek, znajduje się w serwisie Linkedin, do którego link dodany jest w zakładce <a href={link('/kontakt/')}>Kontakt</a>.</p>
+          <p><strong>Zapraszamy do kontaktu!</strong></p>
+        </div>
+      </div>
+      <ul class="karty">
+        {obszary.map((o) => (
+          <li class="karta">
+            <div class="karta-zdjecie"><Zdjecie plik={`obszary/${o.id}`} sizes="200px" widths={[200, 400]} /></div>
+            <h3>{o.data.tytul}</h3>
+            <a class="przycisk maly" href={link(`/obszary-doradztwa/${o.id}/`)} aria-label={`Więcej: ${o.data.tytul}`}>więcej...</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="oferta">
+    <Zdjecie plik="strona-glowna-2" />
+    <div class="kontener">
+      <div class="oferta-panel" data-wejscie="lewo">
+        <p>Współpraca z naszą Kancelarią opłaca się każdemu, bowiem przygotowujemy dla każdego klienta indywidualną ofertę z konkurencyjnymi cenami.</p>
+        <a class="przycisk ciemny" href={link('/specjalizacja/')}>Specjalizacja</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="najnowsze">
+    <div class="kontener kolumny waska-szeroka">
+      <div class="najnowsze-wstep" data-wejscie="lewo">
+        <h2>AKTUALNOŚCI Prawne dotyczące Twojego Biznesu</h2>
+        <a class="przycisk" href={link('/news/')}>Wszystkie artykuły</a>
+      </div>
+      <div class="karuzela" data-karuzela data-wejscie="prawo" tabindex="0" role="region" aria-label="Najnowsze artykuły">
+        {najnowsze.map((a) => (
+          <article class="wpis">
+            <a class="wpis-zdjecie" href={adresArtykulu(a)} tabindex="-1" aria-hidden="true">
+              <Zdjecie plik={`aktualnosci/${a.id}`} sizes="(max-width: 768px) 100vw, 371px" widths={[400, 750]} />
+            </a>
+            <div class="wpis-tresc">
+              <h3><a href={adresArtykulu(a)}>{a.data.tytul}</a></h3>
+              <MetaArtykulu artykul={a} />
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Strona>
+
+<script>
+  // Karuzela: co 3 s przesuwa się o jeden artykuł; zatrzymuje się, gdy ktoś z niej korzysta.
+  const karuzela = document.querySelector<HTMLElement>('[data-karuzela]');
+  if (karuzela && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let wstrzymana = false;
+    let widoczna = false;
+    const wstrzymaj = () => (wstrzymana = true);
+    const wznow = () => (wstrzymana = karuzela.matches(':hover, :focus-within'));
+    karuzela.addEventListener('pointerenter', wstrzymaj);
+    karuzela.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') wznow(); });
+    karuzela.addEventListener('focusin', wstrzymaj);
+    karuzela.addEventListener('focusout', () => setTimeout(wznow));
+    new IntersectionObserver(([w]) => (widoczna = w.isIntersecting)).observe(karuzela);
+    setInterval(() => {
+      if (wstrzymana || !widoczna || document.hidden) return;
+      const [a, b] = karuzela.children as unknown as HTMLElement[];
+      const koniec = karuzela.scrollLeft + karuzela.clientWidth >= karuzela.scrollWidth - 5;
+      karuzela.scrollTo({ left: koniec ? 0 : karuzela.scrollLeft + b.offsetLeft - a.offsetLeft, behavior: 'smooth' });
+    }, 3000);
+  }
+</script>
