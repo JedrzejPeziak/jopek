@@ -1,6 +1,6 @@
 ---
 title: "Kosmetyki"
-showOnHome: false
+showOnHome: true
 order: 13
 image: "obszary/kosmetyki.jpg"
 ---

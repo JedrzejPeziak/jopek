@@ -45,19 +45,27 @@ const obszary = (await getObszary()).filter((o) => o.data.showOnHome);
         </div>
       </div>
 
-      <ul class="cards">
-        {obszary.map((o) => (
-          <li class="card reveal">
-            <a href={url(`/obszary-doradztwa/${o.id}/`)} class="card-img" tabindex="-1" aria-hidden="true">
-              <img src={img(o.data.image)} alt="" width="200" height="200" loading="lazy" />
-            </a>
-            <h3 class="card-title">{o.data.title}</h3>
-            <a class="btn" href={url(`/obszary-doradztwa/${o.id}/`)}>
-              więcej...<span class="sr-only"> – {o.data.title}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <div class="carousel reveal" aria-roledescription="carousel" aria-label="Obszary doradztwa">
+        <button class="carousel-arrow carousel-arrow--prev" type="button" aria-label="Poprzednie obszary doradztwa">
+          <span aria-hidden="true">‹</span>
+        </button>
+        <div class="carousel-track" tabindex="0" aria-label="Lista obszarów doradztwa">
+          {obszary.map((o) => (
+            <article class="card">
+              <a href={url(`/obszary-doradztwa/${o.id}/`)} class="card-img" tabindex="-1" aria-hidden="true">
+                <img src={img(o.data.image)} alt="" width="200" height="200" loading="lazy" />
+              </a>
+              <h3 class="card-title">{o.data.title}</h3>
+              <a class="btn" href={url(`/obszary-doradztwa/${o.id}/`)}>
+                więcej...<span class="sr-only"> – {o.data.title}</span>
+              </a>
+            </article>
+          ))}
+        </div>
+        <button class="carousel-arrow carousel-arrow--next" type="button" aria-label="Następne obszary doradztwa">
+          <span aria-hidden="true">›</span>
+        </button>
+      </div>
     </div>
   </section>
 
@@ -97,8 +105,23 @@ const obszary = (await getObszary()).filter((o) => o.data.showOnHome);
   .about-cols strong { font-weight: 700; }
   .about-cols a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
 
-  .cards { list-style: none; padding: 0; margin: 60px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
+  .carousel {
+    position: relative;
+    margin-top: 60px;
+  }
+  .carousel-track {
+    display: flex;
+    gap: 30px;
+    overflow-x: auto;
+    scroll-snap-type: none;
+    touch-action: pan-x;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .carousel-track::-webkit-scrollbar { display: none; }
   .card {
+    flex: 0 0 calc((100% - 90px) / 4);
+    scroll-snap-align: start;
     background: #fff; border-radius: 6px; padding: 25px; text-align: center;
     display: flex; flex-direction: column; align-items: center;
     box-shadow: 0 10px 20px var(--shadow); transition: box-shadow 0.3s;
@@ -111,6 +134,26 @@ const obszary = (await getObszary()).filter((o) => o.data.showOnHome);
     display: flex; align-items: center; transition: color 0.3s;
   }
   .card:hover .card-title { color: var(--primary); }
+  .carousel-arrow {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 6px 16px var(--shadow);
+    cursor: pointer;
+    transform: translateY(-50%);
+    font: 400 38px/46px Arial, sans-serif;
+  }
+  .carousel-arrow--prev { left: -23px; }
+  .carousel-arrow--next { right: -23px; }
+  .carousel-arrow:hover,
+  .carousel-arrow:focus-visible { background: rgb(19, 74, 114); }
+  .carousel-track:focus-visible { outline: 3px solid var(--primary); outline-offset: 6px; }
 
   /* CTA – photo with a blue gradient from the left (mirrors the hero's white gradient) */
   .cta {
@@ -128,7 +171,7 @@ const obszary = (await getObszary()).filter((o) => o.data.showOnHome);
   .cta-text h2 { color: #fff; font-size: 32px; line-height: 46px; margin-bottom: 40px; }
 
   @media (max-width: 1024px) {
-    .cards { grid-template-columns: repeat(2, 1fr); }
+    .card { flex-basis: calc((100% - 30px) / 2); }
     .hero { padding: 150px 0; }
     .cta::before { background: linear-gradient(90deg, var(--primary) 0%, var(--primary) 50%, rgba(27, 93, 143, 0.8) 70%, rgba(27, 93, 143, 0.2) 100%); }
   }
@@ -146,6 +189,110 @@ const obszary = (await getObszary()).filter((o) => o.data.showOnHome);
     .about-cols { grid-template-columns: 1fr; gap: 0; }
   }
   @media (max-width: 520px) {
-    .cards { grid-template-columns: 1fr; }
+    .carousel { margin-top: 40px; }
+    .card { flex-basis: 100%; }
+    .carousel-arrow { width: 40px; height: 40px; font-size: 34px; line-height: 40px; }
+    .carousel-arrow--prev { left: 8px; }
+    .carousel-arrow--next { right: 8px; }
   }
 </style>
+
+<script>
+  const carousels = document.querySelectorAll<HTMLElement>('.carousel');
+
+  carousels.forEach((carousel) => {
+    const track = carousel.querySelector<HTMLElement>('.carousel-track');
+    const prev = carousel.querySelector<HTMLButtonElement>('.carousel-arrow--prev');
+    const next = carousel.querySelector<HTMLButtonElement>('.carousel-arrow--next');
+    if (!track || !prev || !next) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const originalCards = Array.from(track.querySelectorAll<HTMLElement>('.card'));
+    originalCards.forEach((card) => track.appendChild(card.cloneNode(true)));
+
+    let animationFrame: number | undefined;
+    let previousTime = 0;
+    let paused = reducedMotion;
+
+    const getStep = () => {
+      const card = track.querySelector<HTMLElement>('.card');
+      if (!card) return track.clientWidth;
+      const gap = parseFloat(getComputedStyle(track).gap) || 0;
+      return card.offsetWidth + gap;
+    };
+
+    const move = (direction: 1 | -1) => {
+      const distance = getStep();
+      track.scrollBy({
+        left: distance * direction,
+        behavior: reducedMotion ? 'auto' : 'smooth',
+      });
+    };
+
+    const stop = () => {
+      paused = true;
+      if (animationFrame !== undefined) {
+        window.cancelAnimationFrame(animationFrame);
+        animationFrame = undefined;
+      }
+    };
+
+    const start = () => {
+      paused = reducedMotion;
+      if (reducedMotion || animationFrame !== undefined) return;
+      previousTime = performance.now();
+      animationFrame = window.requestAnimationFrame(animate);
+    };
+
+    const getLoopWidth = () => {
+      const gap = parseFloat(getComputedStyle(track).gap) || 0;
+      const cardsWidth = originalCards.reduce((total, card) => total + card.offsetWidth, 0);
+      return cardsWidth + gap * originalCards.length;
+    };
+
+    function animate(time: number) {
+      if (paused) {
+        animationFrame = undefined;
+        return;
+      }
+
+      const elapsed = Math.min(time - previousTime, 32);
+      previousTime = time;
+      track.scrollLeft += elapsed * 0.035;
+
+      const loopWidth = getLoopWidth();
+      if (loopWidth > 0 && track.scrollLeft >= loopWidth) {
+        track.scrollLeft -= loopWidth;
+      }
+
+      animationFrame = window.requestAnimationFrame(animate);
+    }
+
+    prev.addEventListener('click', () => {
+      move(-1);
+    });
+    next.addEventListener('click', () => {
+      move(1);
+    });
+    track.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        move(-1);
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        move(1);
+      }
+    });
+    carousel.addEventListener('mouseenter', stop);
+    carousel.addEventListener('mouseleave', start);
+    carousel.addEventListener('focusin', stop);
+    carousel.addEventListener('focusout', start);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    start();
+  });
+</script>
